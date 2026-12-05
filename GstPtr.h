@@ -92,3 +92,17 @@ typedef
     std::unique_ptr<
         GstElementFactory,
         GstUnref> GstElementFactoryPtr;
+
+// protects from floating references
+template<class GstType>
+std::unique_ptr<GstType, GstUnref>
+MakeGstPtr(GstType* gstObject)
+{
+    if(!gstObject)
+        return nullptr;
+
+    if(GST_IS_OBJECT(gstObject) && g_object_is_floating(GST_OBJECT(gstObject)))
+        gst_object_ref_sink(gstObject); // resets floating reference flag
+
+    return std::unique_ptr<GstType, GstUnref>(gstObject);
+}
