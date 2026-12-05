@@ -33,6 +33,15 @@ struct GstUnref
 
     void operator() (GstBuffer* buffer)
         { gst_buffer_unref(buffer); }
+
+    void operator() (GstDevice* device)
+        { (*this)(GST_OBJECT(device)); }
+
+    void operator() (GstStructure* structure)
+        { gst_structure_free(structure); }
+
+    void operator() (GstElementFactory* factory)
+        { (*this)(GST_OBJECT(factory)); }
 };
 
 typedef
@@ -71,3 +80,15 @@ typedef
     std::unique_ptr<
         GstBuffer,
         GstUnref> GstBufferPtr;
+typedef
+    std::unique_ptr<
+        GstDevice,
+        GstUnref> GstDevicePtr;
+typedef
+    std::unique_ptr<
+        GstStructure,
+        GstUnref> GstStructurePtr;
+typedef
+    std::unique_ptr<
+        GstElementFactory,
+        GstUnref> GstElementFactoryPtr;
